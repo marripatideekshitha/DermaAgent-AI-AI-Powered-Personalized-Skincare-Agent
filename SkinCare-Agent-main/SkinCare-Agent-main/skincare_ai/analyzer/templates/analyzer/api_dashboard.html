@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI API Inspector & Health Monitor — Admin Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}" onerror="this.onerror=null;this.href='../../static/analyzer/css/style.css';">
+
+  <style>
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #1E1B4B;
+      color: #A5B4FC;
+      border: 1px solid #3730A3;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .code-box {
+      background: #0B0F19;
+      color: #F8FAFC;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      max-height: 420px;
+      line-height: 1.5;
+      border: 1px solid #1E293B;
+    }
+    .table-responsive {
+      overflow-x: auto;
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    table.admin-table th {
+      background: var(--bg-secondary);
+      padding: 1rem 1.25rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    table.admin-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+    table.admin-table tr:hover {
+      background: var(--bg-secondary);
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-success { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .badge-rejected { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+    .badge-failed { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    
+    .sandbox-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 3rem;
+    }
+  </style>
+</head>
+<body style="min-height: 100vh; background: #F8FAFC;">
+
+  <!-- Ambient Glow -->
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-logo">
+        <span class="logo-badge" style="background: #1E1B4B;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </span>
+        <span>AI SkinCare <span class="logo-text-gradient">API Monitor</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="/api/?format=json" target="_blank" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>View JSON Telemetry</span>
+        </a>
+        <a href="/" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+          <span>Back to App &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main style="padding: 3rem 0 5rem;">
+    <div class="container" style="max-width: 1200px;">
+      
+      <!-- Header -->
+      <div style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span class="admin-badge">Admin Observability Hub</span>
+          <h1 style="font-size: 2.4rem; font-weight: 800; color: var(--text-primary); margin: 0.5rem 0 0.25rem;">
+            AI Vision API Inspection Dashboard
+          </h1>
+          <p style="color: var(--text-secondary); font-size: 1rem;">
+            Live telemetry monitoring for Google Gemini Vision, prompt payloads, face detection, and product outputs.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="window.location.reload();">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Refresh Telemetry</span>
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <!-- Card 1 -->
+        <div class="kpi-card">
+          <div class="kpi-label">API Health Status</div>
+          <div class="kpi-val" style="display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem; color: #059669;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #10B981; display: inline-block; box-shadow: 0 0 8px #10B981;"></span>
+            <span>{{ status.status }}</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="kpi-card">
+          <div class="kpi-label">AI Provider</div>
+          <div class="kpi-val" style="font-size: 1.35rem; color: var(--indigo-600);">
+            {{ status.provider }}
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="kpi-card">
+          <div class="kpi-label">Active API Key (.env)</div>
+          <div class="kpi-val" style="font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; color: var(--text-primary);">
+            {{ status.api_key_masked }}
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="kpi-card">
+          <div class="kpi-label">Total Calls Logged</div>
+          <div class="kpi-val" style="font-size: 1.35rem; color: var(--lavender-600);">
+            {{ status.total_calls }} requests
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Interactive Sandbox Panel -->
+      <div class="sandbox-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+              🧪 Live API Request & Response Sandbox
+            </h3>
+            <p style="font-size: 0.875rem; color: var(--text-secondary);">
+              Send a real-time request to Gemini directly from this dashboard to inspect the exact prompt and JSON response.
+            </p>
+          </div>
+        </div>
+
+        <!-- Preset Test Triggers -->
+        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" id="btnTestFace" style="font-size: 0.85rem;">
+            <span>📸 Test with Real Face Photo</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnTestBlack" style="font-size: 0.85rem; border-color: #F87171; color: #991B1B;">
+            <span>⬛ Test with Pitch Black Image (Rejection Test)</span>
+          </button>
+        </div>
+
+        <!-- Sandbox Output Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">
+              Request Payload Sent to /api/
+            </div>
+            <pre class="code-box" id="sandboxRequestBox">// Click one of the test buttons above to view request payload...</pre>
+          </div>
+
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+              <span>Gemini API Live JSON Output</span>
+              <span id="sandboxLatencyBadge" style="font-weight: 700; color: #10B981;"></span>
+            </div>
+            <pre class="code-box" id="sandboxResponseBox">// Live response from Google Gemini will appear here...</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent API Audit Logs -->
+      <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary);">
+            Recent API Transaction Logs
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            Real-time audit log of all scans performed on the platform.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Timestamp</th>
+              <th>Status</th>
+              <th>Latency</th>
+              <th>Model</th>
+              <th>Skin Type / Concerns</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in status.recent_logs %}
+            <tr>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">{{ log.id }}</td>
+              <td style="font-size: 0.85rem; color: var(--text-muted);">{{ log.timestamp }}</td>
+              <td>
+                {% if "SUCCESS" in log.status %}
+                <span class="badge-status badge-success">✓ {{ log.status }}</span>
+                {% elif "REJECTED" in log.status %}
+                <span class="badge-status badge-rejected">✕ {{ log.status }}</span>
+                {% else %}
+                <span class="badge-status badge-failed">! {{ log.status }}</span>
+                {% endif %}
+              </td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">{{ log.latency_ms }} ms</td>
+              <td style="font-size: 0.85rem; color: var(--indigo-600); font-weight: 600;">{{ log.model_used }}</td>
+              <td style="font-size: 0.85rem;">
+                <strong>{{ log.skin_type }}</strong>
+                {% if log.concerns %}
+                <span style="color: var(--text-muted);">({{ log.concerns|join:", " }})</span>
+                {% endif %}
+              </td>
+              <td>
+                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;" onclick="viewRawLog({{ forloop.counter0 }})">
+                  <span>Inspect JSON</span>
+                </button>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                No API calls recorded in this session yet. Run a scan on <a href="/upload/" style="color: var(--indigo-600); text-decoration: underline;">/upload/</a> or click the test buttons above!
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal / Inspector Drawer for Stored Logs -->
+  <div id="logModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 2rem;">
+    <div style="background: #FFFFFF; border-radius: var(--radius-xl); max-width: 840px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-xl);">
+      <div style="padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+        <h3 id="modalTitle" style="font-size: 1.2rem; font-weight: 800; color: var(--text-primary);">Request Inspection</h3>
+        <button type="button" onclick="closeLogModal()" style="background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+      </div>
+      <div style="padding: 1.5rem; overflow-y: auto; flex: 1;">
+        <div style="margin-bottom: 1rem;">
+          <h4 style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">Status & Details</h4>
+          <div id="modalDetails" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);"></div>
+        </div>
+        <div>
+          <h4 style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">Raw Gemini JSON Response</h4>
+          <pre class="code-box" id="modalRawJson"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" style="padding: 2.5rem 0; margin-top: auto;">
+    <div class="container" style="text-align: center;">
+      <p style="font-size: 0.85rem; color: #64748B;">AI SkinCare Advisor • Admin API Observability Engine</p>
+    </div>
+  </footer>
+
+  <!-- Script for Sandbox & Modal -->
+  <script>
+    const LOGS_DATA = {{ status.recent_logs|safe }};
+
+    function viewRawLog(index) {
+      if (!LOGS_DATA || !LOGS_DATA[index]) return;
+      const log = LOGS_DATA[index];
+      document.getElementById('modalTitle').textContent = `Transaction ${log.id} (${log.timestamp})`;
+      document.getElementById('modalDetails').innerHTML = `
+        <strong>Status:</strong> ${log.status} | <strong>Latency:</strong> ${log.latency_ms} ms | <strong>Model:</strong> ${log.model_used}<br>
+        <strong>Skin Type:</strong> ${log.skin_type} | <strong>Concerns:</strong> ${(log.concerns || []).join(', ')}
+        ${log.error_message ? `<br><strong style="color: #B91C1C;">Error:</strong> ${log.error_message}` : ''}
+      `;
+      document.getElementById('modalRawJson').textContent = JSON.stringify(log.raw_response, null, 2);
+      document.getElementById('logModal').style.display = 'flex';
+    }
+
+    function closeLogModal() {
+      document.getElementById('logModal').style.display = 'none';
+    }
+
+    // Live Sandbox Handlers
+    document.getElementById('btnTestBlack')?.addEventListener('click', async () => {
+      // 1x1 black pixel
+      const blackBase64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+      runSandboxTest(blackBase64, 'oily', ['pimples_acne'], 'Testing Pitch Black Image (Expects Rejection)');
+    });
+
+    document.getElementById('btnTestFace')?.addEventListener('click', async () => {
+      // Fetch hero scan image as data URI
+      try {
+        const resp = await fetch('{% static "analyzer/images/hero-scan.jpg" %}');
+        const blob = await resp.blob();
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          runSandboxTest(e.target.result, 'combination', ['dark_spots', 'pimples_acne'], 'Testing Real Face Image (Expects Success)');
+        };
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        alert('Could not load hero test image: ' + err);
+      }
+    });
+
+    async function runSandboxTest(imageData, skinType, concerns, note) {
+      const requestBox = document.getElementById('sandboxRequestBox');
+      const responseBox = document.getElementById('sandboxResponseBox');
+      const latencyBadge = document.getElementById('sandboxLatencyBadge');
+
+      requestBox.textContent = JSON.stringify({
+        note: note,
+        skin_type: skinType,
+        concerns: concerns,
+        image_data: imageData.substring(0, 80) + '... (truncated)'
+      }, null, 2);
+
+      responseBox.textContent = 'Calling Google Gemini Vision API in real-time...';
+      latencyBadge.textContent = 'Executing...';
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch('/api/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            image_data: imageData,
+            skin_type: skinType,
+            concerns: concerns
+          })
+        });
+        const data = await res.json();
+        const t1 = performance.now();
+        latencyBadge.textContent = `${Math.round(t1 - t0)} ms`;
+        responseBox.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        latencyBadge.textContent = 'Error';
+        responseBox.textContent = 'Error calling /api/: ' + e;
+      }
+    }
+  </script>
+</body>
+</html>

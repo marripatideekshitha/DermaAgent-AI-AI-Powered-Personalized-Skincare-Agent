@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Upload or capture a face image and select your skin type and concerns for AI SkinCare Advisor analysis.">
+  <title>Upload Photo & Skin Profile — AI SkinCare Advisor</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}" onerror="this.onerror=null;this.href='../../static/analyzer/css/style.css';">
+</head>
+<body>
+
+  <!-- Ambient Background Glow -->
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-logo" aria-label="AI SkinCare Advisor Home">
+        <span class="logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+        </span>
+        <span>AI <span class="logo-text-gradient">SkinCare</span> Advisor</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="/" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back to Home</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Upload & Skin Profile Intake Studio -->
+  <main class="upload-section">
+    <div class="container upload-container">
+      
+      <!-- Progress Indicator Header -->
+      <div class="upload-header">
+        <div class="hero-pill" style="margin-bottom: 0.75rem;">
+          <span class="hero-pill-sparkle"></span>
+          <span id="stepBadgeText">Step 1 of 2 • Upload or Capture Image</span>
+        </div>
+        <h1 id="pageMainHeading" style="font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; color: var(--text-primary);">
+          Upload or Capture Your Photo
+        </h1>
+        <p id="pageMainSubheading" style="color: var(--text-secondary); max-width: 580px; margin: 0 auto; font-size: 1.05rem;">
+          Choose to either upload a clear photo from your device or open your camera to snap a fresh selfie.
+        </p>
+      </div>
+
+      <!-- Error Alert Banner (if scan rejected) -->
+      {% if error_message %}
+      <div style="background: #FEF2F2; border: 2px solid #F87171; border-radius: var(--radius-lg); padding: 1.25rem 1.75rem; margin-bottom: 2rem; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.15); display: flex; align-items: flex-start; gap: 1rem;">
+        <span style="font-size: 1.8rem; line-height: 1;">❌</span>
+        <div>
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: #991B1B; margin-bottom: 0.35rem;">
+            Photo Rejected — Quality Standard Not Met
+          </h3>
+          <p style="color: #7F1D1D; font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.5rem; font-weight: 500;">
+            {{ error_message }}
+          </p>
+          <div style="background: rgba(254, 226, 226, 0.6); border-radius: var(--radius-md); padding: 0.6rem 0.9rem; font-size: 0.82rem; color: #991B1B;">
+            <strong>How to get a successful scan:</strong>
+            <ul style="margin: 0.25rem 0 0 1.25rem; padding: 0; line-height: 1.5;">
+              <li>Stand in front of a window or turn on room lighting to illuminate your face.</li>
+              <li>Hold your camera steady to prevent motion blur.</li>
+              <li>Look straight into the lens without sunglasses or face coverings.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Main Interaction Card -->
+      <div class="upload-main-card">
+        
+        <!-- STEP 1 CONTAINER: Photo Input (Upload / Camera) -->
+        <div id="stepImageInput">
+          <!-- Mode Switcher Tabs -->
+          <div class="upload-mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" id="tabUpload" role="tab" aria-selected="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Upload Image</span>
+            </button>
+
+            <button type="button" class="mode-tab" id="tabCamera" role="tab" aria-selected="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>Open Camera</span>
+            </button>
+          </div>
+
+          <!-- TAB 1: File Dropzone Panel -->
+          <div class="upload-panel" id="uploadPanel">
+            <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display: none;">
+            <div class="dropzone" id="dropzone">
+              <div class="dropzone-icon-box">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <h3 class="dropzone-title">Drag & drop your face photo here</h3>
+              <p class="dropzone-sub">or browse files from your computer or phone</p>
+              <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click();">
+                <span>Choose Photo</span>
+              </button>
+              <p style="font-size: 0.775rem; color: var(--text-light); margin-top: 1.25rem;">
+                Accepted formats: JPG, PNG, WebP (up to 10MB)
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB 2: Camera Viewport Panel -->
+          <div class="camera-panel" id="cameraPanel">
+            <div class="camera-error-banner" id="cameraError">
+              <p id="cameraErrorMessage">Unable to access camera.</p>
+            </div>
+
+            <!-- Video Stream with Face Oval Guide -->
+            <div class="camera-viewport">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+              <div class="camera-face-guide">
+                <span class="guide-hint">Align your face inside guide</span>
+              </div>
+            </div>
+
+            <!-- Camera Controls -->
+            <div class="camera-controls">
+              <button type="button" class="capture-btn" id="captureBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>Capture Photo</span>
+              </button>
+            </div>
+
+            <canvas id="captureCanvas" style="display: none;"></canvas>
+          </div>
+        </div>
+
+        <!-- STEP 2 CONTAINER: Skin Type & Concerns Questionnaire (Revealed after image is loaded) -->
+        <div class="preview-container" id="stepSkinProfile">
+          
+          <!-- Photo Summary Bar -->
+          <div class="photo-summary-bar">
+            <div class="photo-summary-info">
+              <img id="summaryThumb" src="" alt="Thumbnail" class="photo-summary-thumb">
+              <div>
+                <div class="photo-summary-title">Photo Captured Successfully</div>
+                <div class="photo-summary-sub">Image ready for surface AI diagnosis</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="changePhotoBtn" style="padding: 0.45rem 1rem; font-size: 0.85rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.5 2v6h6M21.5 22v-6h-6"></path>
+                <path d="M22 11.5A10 10 0 0 0 3.2 7.2M2 12.5a10 10 0 0 0 18.8 4.2"></path>
+              </svg>
+              <span>Change Photo</span>
+            </button>
+          </div>
+
+          <!-- The Intake Form -->
+          <form id="profileForm" method="POST" action="/upload/" enctype="multipart/form-data" style="width: 100%;">
+            {% csrf_token %}
+            <input type="hidden" name="image_data" id="imageDataInput">
+
+            <!-- Question 1: Skin Type -->
+            <div class="question-group">
+              <div class="question-label">
+                <span class="question-label-number">1</span>
+                <span>What is your primary skin type?</span>
+              </div>
+              <p class="question-hint">Select the option that best reflects how your bare skin feels a few hours after cleansing.</p>
+
+              <div class="skin-type-grid">
+                <!-- Oily -->
+                <label class="skin-type-option">
+                  <input type="radio" name="skin_type" value="oily">
+                  <div class="skin-type-card">
+                    <span class="skin-type-emoji">💧</span>
+                    <span class="skin-type-name">Oily</span>
+                    <span class="skin-type-desc">Excess shine, enlarged pores</span>
+                  </div>
+                </label>
+
+                <!-- Dry -->
+                <label class="skin-type-option">
+                  <input type="radio" name="skin_type" value="dry">
+                  <div class="skin-type-card">
+                    <span class="skin-type-emoji">🍂</span>
+                    <span class="skin-type-name">Dry</span>
+                    <span class="skin-type-desc">Tight sensation, rough/flaky</span>
+                  </div>
+                </label>
+
+                <!-- Combination -->
+                <label class="skin-type-option">
+                  <input type="radio" name="skin_type" value="combination" checked>
+                  <div class="skin-type-card">
+                    <span class="skin-type-emoji">⚖️</span>
+                    <span class="skin-type-name">Combination</span>
+                    <span class="skin-type-desc">Oily T-zone, normal cheeks</span>
+                  </div>
+                </label>
+
+                <!-- Normal -->
+                <label class="skin-type-option">
+                  <input type="radio" name="skin_type" value="normal">
+                  <div class="skin-type-card">
+                    <span class="skin-type-emoji">🌿</span>
+                    <span class="skin-type-name">Normal</span>
+                    <span class="skin-type-desc">Balanced, even, comfortable</span>
+                  </div>
+                </label>
+
+                <!-- Sensitive -->
+                <label class="skin-type-option">
+                  <input type="radio" name="skin_type" value="sensitive">
+                  <div class="skin-type-card">
+                    <span class="skin-type-emoji">🌸</span>
+                    <span class="skin-type-name">Sensitive</span>
+                    <span class="skin-type-desc">Easily red, stinging, reactive</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 2: Skin Concerns -->
+            <div class="question-group">
+              <div class="question-label">
+                <span class="question-label-number">2</span>
+                <span>What skin concerns are you facing?</span>
+              </div>
+              <p class="question-hint">Select all visible concerns you want the AI to analyze and address with recommendations.</p>
+
+              <div class="concerns-grid">
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="pimples_acne" checked>
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">🔴</span>
+                    <span>Pimples / Acne</span>
+                  </span>
+                </label>
+
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="redness">
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">🌸</span>
+                    <span>Redness</span>
+                  </span>
+                </label>
+
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="dark_spots">
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">🌑</span>
+                    <span>Dark Spots</span>
+                  </span>
+                </label>
+
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="oily_skin">
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">✨</span>
+                    <span>Oily Skin</span>
+                  </span>
+                </label>
+
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="dry_skin">
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">🏜️</span>
+                    <span>Dry Skin</span>
+                  </span>
+                </label>
+
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="large_pores">
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">🔍</span>
+                    <span>Large Pores</span>
+                  </span>
+                </label>
+
+                <label class="concern-chip">
+                  <input type="checkbox" name="concerns" value="dull_skin">
+                  <span class="concern-pill">
+                    <span class="concern-pill-icon">💤</span>
+                    <span>Dull Skin</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Submit Button Bar -->
+            <div style="margin-top: 2.5rem; text-align: center;">
+              <button type="submit" class="btn btn-primary btn-lg" id="submitAnalysisBtn" style="min-width: 280px;">
+                <span>Analyze Skin & Get Advice</span>
+                <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.85rem;">
+                Takes under 15 seconds • AI visual evaluation + personalized skincare routine
+              </p>
+            </div>
+          </form>
+
+        </div>
+
+      </div>
+
+      <!-- Photo Guidance Tips Cards -->
+      <div class="tips-grid" id="guidanceTips">
+        <div class="tip-card">
+          <div class="tip-icon">💡</div>
+          <h4 class="tip-title">Even Lighting</h4>
+          <p class="tip-desc">Natural daylight or soft front lighting prevents harsh shadows on facial contours.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">😐</div>
+          <h4 class="tip-title">Neutral Expression</h4>
+          <p class="tip-desc">Keep face relaxed and look straight into camera for accurate surface assessment.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">✨</div>
+          <h4 class="tip-title">Clean Surface</h4>
+          <p class="tip-desc">Avoid heavy foundation, tinted filters, or glasses for clear biometric visibility.</p>
+        </div>
+      </div>
+
+    </div>
+  <!-- Biometric Scanning HUD Overlay Modal -->
+  <div class="scan-overlay-modal" id="scanOverlayModal" style="display: none;" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="scan-modal-card">
+      <!-- Thumbnail with Animated Laser Beam -->
+      <div class="scan-modal-image-wrapper">
+        <img id="scanModalPreview" src="" alt="Scanning photo">
+        <div class="scan-laser-beam"></div>
+        <div class="scan-hud-corners">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+        </div>
+      </div>
+
+      <div class="scan-modal-header">
+        <div class="scan-hud-pill">
+          <span class="scan-live-dot"></span>
+          <span>Dermatological AI Scanner Active</span>
+        </div>
+        <h3 class="scan-modal-title">Scanning Facial Surface</h3>
+        <p class="scan-modal-subtitle" id="scanStatusSubtitle">Calibrating optical resolution & lighting parameters...</p>
+      </div>
+
+      <!-- Real-time Progress Bar -->
+      <div class="scan-progress-bar-bg">
+        <div class="scan-progress-bar-fill" id="scanProgressFill" style="width: 15%;"></div>
+      </div>
+      <div class="scan-progress-info">
+        <span id="scanPercentText">15%</span>
+        <span>Biometric verification in progress</span>
+      </div>
+
+      <!-- 4 Live Biometric Scan Checkpoints -->
+      <div class="scan-stages-list">
+        <div class="scan-stage-item active" id="stage1">
+          <span class="stage-icon">🔍</span>
+          <span class="stage-text">Image Quality, Focus & Exposure Check</span>
+          <span class="stage-status-badge" id="badgeStage1">Analyzing...</span>
+        </div>
+        <div class="scan-stage-item" id="stage2">
+          <span class="stage-icon">👤</span>
+          <span class="stage-text">Facial Landmark & Zone Detection</span>
+          <span class="stage-status-badge" id="badgeStage2">Queued</span>
+        </div>
+        <div class="scan-stage-item" id="stage3">
+          <span class="stage-icon">🔬</span>
+          <span class="stage-text">Surface Dermis, Sebum & Pore Analysis</span>
+          <span class="stage-status-badge" id="badgeStage3">Queued</span>
+        </div>
+        <div class="scan-stage-item" id="stage4">
+          <span class="stage-icon">🧴</span>
+          <span class="stage-text">Dermatological Product Formulation Match</span>
+          <span class="stage-status-badge" id="badgeStage4">Queued</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core JavaScript -->
+  <script src="{% static 'analyzer/js/upload.js' %}" onerror="this.onerror=null;let s=document.createElement('script');s.src='../../static/analyzer/js/upload.js';document.body.appendChild(s);"></script>
+</body>
+</html>

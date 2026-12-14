@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI SkinCare Advisor — Your personalized cosmetic skin diagnostic, product recommendations, routine, and nutrition tips.">
+  <title>Your AI Skin Care Plan — AI SkinCare Advisor</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}" onerror="this.onerror=null;this.href='../../static/analyzer/css/style.css';">
+</head>
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
+
+  <!-- Ambient Glow -->
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-logo">
+        <span class="logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+        </span>
+        <span>AI <span class="logo-text-gradient">SkinCare</span> Advisor</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="/upload/" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>New Scan</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Results Report -->
+  <main style="flex: 1; padding: 3rem 0 5rem;">
+    <div class="container" style="max-width: 1140px;">
+      
+      <!-- Top Title -->
+      <div style="text-align: center; margin-bottom: 3rem;">
+        <div class="hero-pill" style="margin-bottom: 0.75rem;">
+          <span class="hero-pill-sparkle"></span>
+          <span>AI Vision Diagnostic & Skincare Plan</span>
+        </div>
+        <h1 style="font-size: 2.75rem; font-weight: 800; letter-spacing: -0.025em; color: var(--text-primary); margin-bottom: 0.5rem;">
+          Your Personalized Skin Report
+        </h1>
+        <p style="color: var(--text-secondary); max-width: 620px; margin: 0 auto; font-size: 1.1rem;">
+          Calibrated for your <strong style="color: var(--indigo-600); text-transform: capitalize;">{{ skin_type }}</strong> skin profile and visible surface characteristics.
+        </p>
+      </div>
+
+      <!-- 1. Hero Diagnostic Breakdown Grid -->
+      <div class="results-hero-grid">
+        <!-- Photo & Biometric Diagnostic Scanner Card -->
+        <div class="results-photo-card">
+          <!-- Interactive Scan Filter Bar -->
+          <div class="scan-filter-bar">
+            <button type="button" class="scan-filter-btn active" data-filter="all">
+              <span>🎛️ All Scans</span>
+            </button>
+            <button type="button" class="scan-filter-btn" data-filter="blemishes">
+              <span>🔴 Blemishes</span>
+            </button>
+            <button type="button" class="scan-filter-btn" data-filter="redness">
+              <span>🌸 Redness</span>
+            </button>
+            <button type="button" class="scan-filter-btn" data-filter="oiliness">
+              <span>✨ Oiliness</span>
+            </button>
+            <button type="button" class="scan-filter-btn" data-filter="pores">
+              <span>🔍 Pores</span>
+            </button>
+            <button type="button" class="scan-filter-btn" data-filter="raw">
+              <span>📷 Raw Photo</span>
+            </button>
+          </div>
+
+          <!-- Diagnostic Scanner Canvas Container -->
+          <div class="results-photo-box diagnostic-viewer" id="diagnosticViewer">
+            <!-- 1. Base Face Photo -->
+            {% if image_data %}
+            <img src="{{ image_data }}" alt="Analyzed face scan" class="base-face-image" id="baseFaceImage">
+            {% else %}
+            <img src="{% static 'analyzer/images/hero-scan.jpg' %}" alt="Default biometric scan" class="base-face-image" id="baseFaceImage">
+            {% endif %}
+
+            <!-- 2. Thermal Redness Heatmap Layer -->
+            {% if overlays.redness_heatmap %}
+            <img src="{{ overlays.redness_heatmap }}" alt="Redness Heatmap Overlay" class="scan-overlay-layer layer-redness" id="layerRedness">
+            {% endif %}
+
+            <!-- 3. Specular Oiliness Shine Map Layer -->
+            {% if overlays.oiliness_heatmap %}
+            <img src="{{ overlays.oiliness_heatmap }}" alt="Oiliness Heatmap Overlay" class="scan-overlay-layer layer-oiliness" id="layerOiliness">
+            {% endif %}
+
+            <!-- 4. Pore & Texture Density Map Layer -->
+            {% if overlays.pores_heatmap %}
+            <img src="{{ overlays.pores_heatmap }}" alt="Pores Heatmap Overlay" class="scan-overlay-layer layer-pores" id="layerPores">
+            {% endif %}
+
+            <!-- 5. Interactive Blemish Reticle Targets -->
+            <div class="blemish-targets-container" id="blemishTargets">
+              {% for spot in blemish_spots %}
+              <div class="blemish-target-marker" style="left: {{ spot.x }}%; top: {{ spot.y }}%;" data-zone="{{ spot.zone }}" data-type="{{ spot.type }}" data-id="{{ spot.id }}">
+                <div class="target-reticle"></div>
+                <div class="target-center-dot"></div>
+                <div class="target-tooltip">
+                  <span class="tooltip-badge">Hotspot #{{ spot.id }}</span>
+                  <strong>{{ spot.zone }}</strong>
+                  <span class="tooltip-type">{{ spot.type }}</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- 6. Real-time Laser Scan Sweeper -->
+            <div class="scan-active-laser" id="viewerLaserBeam"></div>
+
+            <!-- 7. Biometric HUD Overlays & Corner Brackets -->
+            <div class="scan-hud-corners">
+              <span class="corner tl"></span>
+              <span class="corner tr"></span>
+              <span class="corner bl"></span>
+              <span class="corner br"></span>
+            </div>
+            
+            <div class="scan-mode-hud-tag" id="scanModeHudTag">
+              <span class="scan-live-dot"></span>
+              <span id="scanModeText">MULTI-SPECTRUM SCAN ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Scanner Metric Badges -->
+          <div class="scanner-detection-pills">
+            <span class="detection-pill pill-blemishes">
+              🔴 <strong>{{ blemish_spots|length }}</strong> Blemishes
+            </span>
+            <span class="detection-pill pill-redness">
+              🌸 <strong>{{ analysis.redness_level }}%</strong> Erythema
+            </span>
+            <span class="detection-pill pill-oiliness">
+              ✨ <strong>{{ analysis.oiliness_level }}%</strong> Sebum Shine
+            </span>
+          </div>
+
+          <!-- Retest Laser Button -->
+          <button type="button" class="btn btn-secondary btn-re-scan" id="btnToggleLaser" style="width: 100%; margin-top: 0.75rem; font-size: 0.8rem; padding: 0.45rem;">
+            <span>⚡ Re-Sweep Laser Scanner</span>
+          </button>
+          
+          <div style="display: inline-block; background: var(--indigo-50); color: var(--indigo-600); font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.85rem; border-radius: var(--radius-full); text-transform: uppercase; margin: 1rem 0 0.5rem;">
+            {{ skin_type }} Skin Profile
+          </div>
+
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Targeted Concerns:</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center;">
+            {% for concern in concerns %}
+            <span style="background: var(--bg-secondary); border: 1px solid var(--border-light); font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: var(--radius-full); color: var(--text-secondary); text-transform: capitalize;">
+              {{ concern }}
+            </span>
+            {% empty %}
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Overall Maintenance</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- 4 Diagnostic Metric Bars -->
+        <div class="results-scores-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem;">
+            <div>
+              <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.2rem;">
+                Surface Characteristic Scores
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">0 = Minimal Presence • 100 = Strongly Present</p>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">Focus Areas</span>
+              <div style="font-size: 0.9rem; font-weight: 700; color: var(--indigo-600);">
+                {% for zone in analysis.affected_zones %}
+                {{ zone|title }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                T-Zone, Cheeks
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Acne Metric -->
+          <div class="metric-row">
+            <div class="metric-header">
+              <span>🔴 Acne & Breakout Likelihood</span>
+              <span class="metric-score-badge">{{ analysis.acne_likelihood }}/100</span>
+            </div>
+            <div class="metric-bar-bg">
+              <div class="metric-bar-fill bar-acne" style="width: {{ analysis.acne_likelihood }}%;"></div>
+            </div>
+          </div>
+
+          <!-- Redness Metric -->
+          <div class="metric-row">
+            <div class="metric-header">
+              <span>🌸 Redness & Irritation Level</span>
+              <span class="metric-score-badge">{{ analysis.redness_level }}/100</span>
+            </div>
+            <div class="metric-bar-bg">
+              <div class="metric-bar-fill bar-redness" style="width: {{ analysis.redness_level }}%;"></div>
+            </div>
+          </div>
+
+          <!-- Dark Spots Metric -->
+          <div class="metric-row">
+            <div class="metric-header">
+              <span>🌑 Dark Spots & Discoloration</span>
+              <span class="metric-score-badge">{{ analysis.dark_spots_level }}/100</span>
+            </div>
+            <div class="metric-bar-bg">
+              <div class="metric-bar-fill bar-spots" style="width: {{ analysis.dark_spots_level }}%;"></div>
+            </div>
+          </div>
+
+          <!-- Oiliness Metric -->
+          <div class="metric-row">
+            <div class="metric-header">
+              <span>✨ Surface Oiliness Index</span>
+              <span class="metric-score-badge">{{ analysis.oiliness_level }}/100</span>
+            </div>
+            <div class="metric-bar-bg">
+              <div class="metric-bar-fill bar-oil" style="width: {{ analysis.oiliness_level }}%;"></div>
+            </div>
+          </div>
+
+          <!-- AI Clinical Summary Observation Note -->
+          <div class="ai-note-box">
+            <strong>AI Observation:</strong> {{ analysis.notes }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Recommended Products Section (Available in India) -->
+      <section style="margin-bottom: 3.5rem;">
+        <div style="margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 class="results-section-title">
+              <span>🧴</span>
+              <span>Recommended Products to Use</span>
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 1rem;">
+              Top-rated, dermatologist-approved skincare easily available in India (Nykaa, Amazon.in, Apollo Pharmacy, Tira).
+            </p>
+          </div>
+          <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 0.35rem 0.85rem; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+            <span>🇮🇳</span>
+            <span>Available to Buy in India</span>
+          </div>
+        </div>
+
+        <div class="products-grid">
+          {% for product in products %}
+          <div class="product-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <span class="product-category-tag">{{ product.category }}</span>
+              <span style="font-weight: 800; font-size: 1rem; color: #047857; background: #ECFDF5; padding: 0.2rem 0.6rem; border-radius: var(--radius-full);">
+                {{ product.price }}
+              </span>
+            </div>
+
+            <div class="product-icon-name">
+              <span class="product-icon">{{ product.icon }}</span>
+              <div>
+                <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--indigo-600); letter-spacing: 0.04em;">{{ product.brand }}</span>
+                <h3 class="product-name" style="font-size: 1.1rem;">{{ product.name }}</h3>
+              </div>
+            </div>
+
+            <div class="product-key-ingredient">
+              Active: {{ product.key_ingredient }}
+            </div>
+
+            <p class="product-purpose">
+              {{ product.purpose }}
+            </p>
+
+            <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--border-light); display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #059669; flex-shrink: 0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>{{ product.availability }}</span>
+              </div>
+              
+              <a href="{{ product.buy_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.55rem 1rem; width: 100%; border-color: var(--lavender-200); color: var(--indigo-600); font-weight: 700;">
+                <span>View & Buy on Nykaa / India Stores &rarr;</span>
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- 3. Nutrition & Food Tips -->
+      <section style="margin-bottom: 3.5rem;">
+        <div style="margin-bottom: 1.75rem;">
+          <h2 class="results-section-title">
+            <span>🥑</span>
+            <span>Dietary & Nutrition Tips for Clearer Skin</span>
+          </h2>
+          <p style="color: var(--text-secondary); font-size: 1rem;">
+            Healthy skin begins from within. Nourish your complexion with targeted dietary adjustments.
+          </p>
+        </div>
+
+        <div class="food-tips-grid">
+          <!-- Foods to Eat More -->
+          <div class="food-card positive">
+            <div class="food-card-header">
+              <span>🥗</span>
+              <span>Nutrients to Eat More</span>
+            </div>
+            <div class="food-items-list">
+              {% for item in food_tips.eat_more %}
+              <div class="food-item">
+                <div class="food-name">✓ {{ item.food }}</div>
+                <div class="food-sub"><strong>Good Sources:</strong> {{ item.source }}</div>
+                <div class="food-sub" style="color: var(--text-muted); margin-top: 0.2rem;">{{ item.benefit }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Foods to Moderate -->
+          <div class="food-card caution">
+            <div class="food-card-header">
+              <span>⚠️</span>
+              <span>Foods to Limit or Moderate</span>
+            </div>
+            <div class="food-items-list">
+              {% for item in food_tips.minimize %}
+              <div class="food-item">
+                <div class="food-name">✕ {{ item.food }}</div>
+                <div class="food-sub" style="color: var(--text-muted);">{{ item.impact }}</div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Cellular Hydration Banner -->
+        <div class="hydration-banner">
+          <div class="hydration-icon">💧</div>
+          <div>
+            <div class="hydration-title">Daily Skin Hydration Goal</div>
+            <div class="hydration-text">{{ food_tips.hydration_tip }}</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Footer Bar -->
+      <div style="text-align: center; padding: 2.5rem 0; border-top: 1px solid var(--border-light);">
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="window.print();">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Print / Save Care Plan</span>
+          </button>
+
+          <a href="/upload/" class="btn btn-primary">
+            <span>Analyze Another Photo</span>
+            <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted); max-width: 600px; margin: 0 auto; line-height: 1.5;">
+          <strong>Cosmetic Disclaimer:</strong> This assessment evaluates visible surface skin characteristics for cosmetic, aesthetic, and daily care guidance only. It is not medical advice, diagnosis, or treatment.
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer" style="padding: 2.5rem 0; margin-top: auto;">
+    <div class="container" style="text-align: center;">
+      <p style="font-size: 0.85rem; color: #64748B;">&copy; 2026 AI SkinCare Advisor. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Interactive Biometric Skin Diagnostic Scanner Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const filterBtns = document.querySelectorAll('.scan-filter-btn');
+      const layerRedness = document.getElementById('layerRedness');
+      const layerOiliness = document.getElementById('layerOiliness');
+      const layerPores = document.getElementById('layerPores');
+      const blemishTargets = document.getElementById('blemishTargets');
+      const scanModeText = document.getElementById('scanModeText');
+      const laserBeam = document.getElementById('viewerLaserBeam');
+      const btnToggleLaser = document.getElementById('btnToggleLaser');
+
+      function applyFilter(filter) {
+        filterBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
+
+        if (filter === 'all') {
+          if (layerRedness) layerRedness.style.display = 'block';
+          if (layerOiliness) layerOiliness.style.display = 'block';
+          if (layerPores) layerPores.style.display = 'block';
+          if (blemishTargets) blemishTargets.style.display = 'block';
+          if (scanModeText) scanModeText.textContent = 'MULTI-SPECTRUM SCAN ACTIVE';
+        } else if (filter === 'blemishes') {
+          if (layerRedness) layerRedness.style.display = 'none';
+          if (layerOiliness) layerOiliness.style.display = 'none';
+          if (layerPores) layerPores.style.display = 'none';
+          if (blemishTargets) blemishTargets.style.display = 'block';
+          if (scanModeText) scanModeText.textContent = 'BLEMISH HOTSPOTS TARGETED';
+        } else if (filter === 'redness') {
+          if (layerRedness) layerRedness.style.display = 'block';
+          if (layerOiliness) layerOiliness.style.display = 'none';
+          if (layerPores) layerPores.style.display = 'none';
+          if (blemishTargets) blemishTargets.style.display = 'none';
+          if (scanModeText) scanModeText.textContent = 'ERYTHEMA / REDNESS HEATMAP';
+        } else if (filter === 'oiliness') {
+          if (layerRedness) layerRedness.style.display = 'none';
+          if (layerOiliness) layerOiliness.style.display = 'block';
+          if (layerPores) layerPores.style.display = 'none';
+          if (blemishTargets) blemishTargets.style.display = 'none';
+          if (scanModeText) scanModeText.textContent = 'T-ZONE SEBUM SHINE MAP';
+        } else if (filter === 'pores') {
+          if (layerRedness) layerRedness.style.display = 'none';
+          if (layerOiliness) layerOiliness.style.display = 'none';
+          if (layerPores) layerPores.style.display = 'block';
+          if (blemishTargets) blemishTargets.style.display = 'none';
+          if (scanModeText) scanModeText.textContent = 'PORE DENSITY & TEXTURE MAP';
+        } else if (filter === 'raw') {
+          if (layerRedness) layerRedness.style.display = 'none';
+          if (layerOiliness) layerOiliness.style.display = 'none';
+          if (layerPores) layerPores.style.display = 'none';
+          if (blemishTargets) blemishTargets.style.display = 'none';
+          if (scanModeText) scanModeText.textContent = 'RAW UNFILTERED PHOTO';
+        }
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      });
+
+      btnToggleLaser?.addEventListener('click', () => {
+        if (laserBeam) {
+          laserBeam.style.display = 'block';
+          laserBeam.style.animation = 'none';
+          laserBeam.offsetHeight; // trigger reflow
+          laserBeam.style.animation = 'scanLaser 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

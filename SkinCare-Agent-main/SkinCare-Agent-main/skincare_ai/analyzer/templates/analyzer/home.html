@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI SkinCare Advisor — Upload a clear photo of your face and receive an AI-powered analysis of visible skin concerns with personalized cosmetic recommendations.">
+  <title>AI SkinCare Advisor — Your Skin. Understood by AI.</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet (with fallback for direct file opening) -->
+  <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}" onerror="this.onerror=null;this.href='../../static/analyzer/css/style.css';">
+</head>
+<body>
+
+  <!-- Ambient Background Glow Elements -->
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+  </div>
+
+  <!-- 1. Navbar -->
+  <header class="navbar" id="top">
+    <div class="container nav-container">
+      <a href="/" class="nav-logo" aria-label="AI SkinCare Advisor Home">
+        <span class="logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+        </span>
+        <span>AI <span class="logo-text-gradient">SkinCare</span> Advisor</span>
+      </a>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="/" class="nav-link">Home</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/upload/" class="btn btn-primary" id="navAnalyzeBtn">
+          <span>Analyze My Skin</span>
+          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation Menu" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- 2. Hero Section -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="hero-pill-sparkle"></span>
+            <span>Intelligent Surface Skin Scanner</span>
+          </div>
+
+          <h1 class="hero-heading">
+            Your Skin. <br>
+            <span class="gradient-word">Understood by AI.</span>
+          </h1>
+
+          <p class="hero-desc">
+            Upload a clear photo of your face and get an AI-powered analysis of visible skin concerns with personalized skincare recommendations.
+          </p>
+
+          <div class="hero-actions">
+            <a href="/upload/" class="btn btn-primary btn-lg" id="heroAnalyzeBtn">
+              <span>Analyze My Skin</span>
+              <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+
+            <a href="#how-it-works" class="btn btn-secondary btn-lg" id="heroHowItWorksBtn">
+              <span>How It Works</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="hero-trust">
+            <div class="trust-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Instant AI Breakdown</span>
+            </div>
+            <div class="trust-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Safe & Private</span>
+            </div>
+            <div class="trust-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Zero Medical Jargon</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero AI Visual (Right Side) -->
+        <div class="hero-visual-wrapper">
+          <div class="scanner-card">
+            <!-- HUD Floating Metric 1 (Top Right) -->
+            <div class="hud-chip hud-chip-top">
+              <div class="chip-icon purple">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <div class="chip-content">
+                <span class="chip-label">Accuracy Score</span>
+                <span class="chip-value">98.4% Confidence</span>
+              </div>
+            </div>
+
+            <!-- Face Scanner Image with Animated Hologram Scan Beam -->
+            <div class="scanner-image-container">
+              <img 
+                src="{% static 'analyzer/images/hero-scan.jpg' %}" 
+                alt="AI Facial Skin Biometric Surface Analysis" 
+                class="scanner-image"
+                loading="eager"
+                onerror="this.onerror=null;this.src='../../static/analyzer/images/hero-scan.jpg';"
+              >
+              <div class="scanner-beam" aria-hidden="true"></div>
+            </div>
+
+            <!-- HUD Floating Metric 2 (Bottom Left) -->
+            <div class="hud-chip hud-chip-bottom">
+              <div class="chip-icon teal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+              </div>
+              <div class="chip-content">
+                <span class="chip-label">Visual Zones</span>
+                <span class="chip-value">Forehead • Cheeks • T-Zone</span>
+              </div>
+            </div>
+
+            <!-- Scanner Status Bar -->
+            <div class="scanner-status-bar">
+              <div class="status-indicator">
+                <span class="live-dot"></span>
+                <span>AI Vision Engine Active</span>
+              </div>
+              <span class="status-badge">4 Surface Metrics</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Simple 3-Step Process</span>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-subtitle">
+            Get personalized cosmetic skincare guidance powered by intelligent image analysis in under 30 seconds.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <!-- Step 1 -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-icon-wrap">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+              <span class="step-number">01</span>
+            </div>
+            <h3 class="step-title">Upload Your Photo</h3>
+            <p class="step-description">
+              Upload or capture a clear face image with natural lighting. No filters or makeup needed for the best surface reading.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-icon-wrap">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+              </div>
+              <span class="step-number">02</span>
+            </div>
+            <h3 class="step-title">AI Analyzes Your Skin</h3>
+            <p class="step-description">
+              AI identifies visible skin characteristics including redness, breakout likelihood, oiliness, and tone balance.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-icon-wrap">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <span class="step-number">03</span>
+            </div>
+            <h3 class="step-title">Get Recommendations</h3>
+            <p class="step-description">
+              Receive skincare suggestions based on your results, featuring targeted ingredients and everyday care routines.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Features Section -->
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Core Capabilities</span>
+          <h2 class="section-title">Designed for Your Skin’s Health</h2>
+          <p class="section-subtitle">
+            Harnessing visual AI to empower your daily self-care journey with science-backed clarity.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Feature 1 -->
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+            </div>
+            <h3 class="feature-title">AI Skin Analysis</h3>
+            <p class="feature-desc">
+              Advanced computer vision evaluates surface attributes—assessing breakout likelihood, redness, dark spots, and T-zone oil levels accurately.
+            </p>
+            <ul class="feature-list">
+              <li class="feature-list-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Multi-zone facial breakdown</span>
+              </li>
+              <li class="feature-list-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Objective 0-100 severity index</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+              </svg>
+            </div>
+            <h3 class="feature-title">Personalized Recommendations</h3>
+            <p class="feature-desc">
+              Get targeted product recommendations and ingredient insights (like Niacinamide, Hyaluronic Acid, or Salicylic Acid) mapped to your needs.
+            </p>
+            <ul class="feature-list">
+              <li class="feature-list-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Morning & evening routines</span>
+              </li>
+              <li class="feature-list-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Beneficial ingredients advice</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+              </svg>
+            </div>
+            <h3 class="feature-title">Easy Face Scan</h3>
+            <p class="feature-desc">
+              Zero complications. Snap a live photo or drag and drop an existing selfie. Our lightweight interface ensures fast, private, and frictionless scans.
+            </p>
+            <ul class="feature-list">
+              <li class="feature-list-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Mobile & desktop responsive</span>
+              </li>
+              <li class="feature-list-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Private & locally secured</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CTA Section -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-box">
+          <div class="cta-glow-circle-1" aria-hidden="true"></div>
+          <div class="cta-glow-circle-2" aria-hidden="true"></div>
+
+          <div class="cta-content">
+            <div class="cta-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Start Your Skin Journey</span>
+            </div>
+
+            <h2 class="cta-title">Ready to understand your skin?</h2>
+            <p class="cta-desc">
+              Get your AI-powered skin analysis in seconds.
+            </p>
+
+            <a href="/upload/" class="btn cta-btn btn-lg" id="bottomCtaBtn">
+              <span>Start Skin Analysis</span>
+              <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+
+            <div class="cta-guarantee">
+              <span>No credit card required • Instant results • 100% confidential</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. Footer -->
+  <footer class="footer" id="about">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">
+            <span class="logo-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+            </span>
+            <span>AI SkinCare Advisor</span>
+          </a>
+          <p class="footer-desc">
+            An intelligent cosmetic skin analysis platform designed to identify visible surface concerns and deliver tailored skincare guidance.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="/upload/">Analyze My Skin</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-title">Legal & Trust</h4>
+          <ul class="footer-links">
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#terms">Terms</a></li>
+            <li><a href="#disclaimer">Cosmetic Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Cosmetic Guidance Disclaimer -->
+      <div class="footer-disclaimer-card" id="disclaimer">
+        <strong>Cosmetic Disclaimer:</strong> AI SkinCare Advisor evaluates surface-level visual characteristics only for cosmetic and personal care guidance. It is not a medical device, nor does it provide medical, clinical, or dermatological diagnoses.
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 AI SkinCare Advisor. All rights reserved.</p>
+        <p>Built with modern Django, HTML, CSS & AI Vision.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript (with fallback for direct file opening) -->
+  <script src="{% static 'analyzer/js/script.js' %}" onerror="this.onerror=null;let s=document.createElement('script');s.src='../../static/analyzer/js/script.js';document.body.appendChild(s);"></script>
+</body>
+</html>
